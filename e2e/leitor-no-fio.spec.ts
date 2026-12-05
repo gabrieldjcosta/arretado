@@ -9,10 +9,10 @@ import { expect, importarEPublicar, semViolacoes, test } from './apoio';
 
 const pilula = (page: Page) => page.getByRole('navigation', { name: 'Lugares' });
 
-/** Na norma os lugares saem da frente. Do tablet deitado para cima (768 px) a nav mora no menu lateral (layout B, 17/11):
+/** Na norma os lugares saem da frente. Do tablet deitado para cima (700 px) a nav mora no menu lateral (layout B, 17/11):
  * ali ela fica recolhida, só os ícones, sem lugar aceso. Abaixo disso a pílula sai de cena. */
 async function lugaresForaDaFrente(page: Page) {
-  if ((page.viewportSize()?.width ?? 0) >= 768) {
+  if ((page.viewportSize()?.width ?? 0) >= 700) {
     await expect(page.locator('.menu-lateral')).toHaveAttribute('data-aberto', 'nao');
     await expect(pilula(page).locator('[aria-current="page"]')).toHaveCount(0);
   } else await expect(pilula(page)).toHaveCount(0);
@@ -111,7 +111,14 @@ test('nada do Leitor fica debaixo do cabeçalho da casca: o fio da rolagem encos
   expect(m.cabecalho.topo).toBe(0);
   expect(fimDoCabecalho).toBeGreaterThan(40);
 
-  expect(Math.abs(m.fioDaRolagem.topo - fimDoCabecalho), 'o fio da rolagem').toBeLessThanOrEqual(1);
+  // Sem o painel ao lado do texto, a trilha da norma fica presa logo abaixo do cabeçalho e o fio passa por baixo dela.
+  const trilha = await page.evaluate(
+    () => document.querySelector('.trilha-da-norma')?.getBoundingClientRect().height ?? 0,
+  );
+  expect(
+    Math.abs(m.fioDaRolagem.topo - fimDoCabecalho - trilha),
+    'o fio da rolagem',
+  ).toBeLessThanOrEqual(1);
   if (m.largura >= 700) {
     if (!m.estrutura) throw new Error('sem o sumário');
     expect(m.estrutura.posicao).toBe('sticky');
