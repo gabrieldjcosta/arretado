@@ -134,5 +134,93 @@
     "tipo": "novo",
     "url": "https://www.concursosfcc.com.br/concursos/unasp126/index.html",
     "detectadoEm": "2026-11-14"
+  },
+  {
+    "fonte": "fcc-dpeba-125",
+    "orgao": "DPE-BA",
+    "banca": "FCC",
+    "tipo": "retificado",
+    "url": "https://www.concursosfcc.com.br/rybena/web/index.html?file=https://www.concursosfcc.com.br/concursos/dpeba125/edital_48_de_convocacao_oral_e_titulos_sub_judice.pdf",
+    "detectadoEm": "2026-12-06"
+  },
+  {
+    "fonte": "fcc-dpeba-125",
+    "orgao": "DPE-BA",
+    "banca": "FCC",
+    "tipo": "retificado",
+    "url": "https://www.concursosfcc.com.br/rybena/web/index.html?file=https://www.concursosfcc.com.br/concursos/dpeba125/edital_49_de_resultado_definitivo_prova_oral.pdf",
+    "detectadoEm": "2026-12-06"
+  },
+  {
+    "fonte": "fcc-dpeba-125",
+    "orgao": "DPE-BA",
+    "banca": "FCC",
+    "tipo": "retificado",
+    "url": "https://www.concursosfcc.com.br/rybena/web/index.html?file=https://www.concursosfcc.com.br/concursos/dpeba125/edital_50_de_resultado_preliminar_titulos.pdf",
+    "detectadoEm": "2026-12-06"
+  },
+  {
+    "fonte": "fcc-dpeba-125",
+    "orgao": "DPE-BA",
+    "banca": "FCC",
+    "tipo": "retificado",
+    "url": "https://www.concursosfcc.com.br/rybena/web/index.html?file=https://www.concursosfcc.com.br/concursos/dpeba125/edital_51_de_resultado_def_heteroidentificacao_sub_judice.pdf",
+    "detectadoEm": "2026-12-06"
+  },
+  {
+    "fonte": "fcc-dpeba-125",
+    "orgao": "DPE-BA",
+    "banca": "FCC",
+    "tipo": "retificado",
+    "url": "https://www.concursosfcc.com.br/rybena/web/index.html?file=https://www.concursosfcc.com.br/concursos/dpeba125/edital_52_de_resultado_preliminar_comissao_de_heteroidentificacao_13_11_2026.pdf",
+    "detectadoEm": "2026-12-06"
+  },
+  {
+    "fonte": "fcc-dpeba-125",
+    "orgao": "DPE-BA",
+    "banca": "FCC",
+    "tipo": "retificado",
+    "url": "https://www.concursosfcc.com.br/rybena/web/index.html?file=https://www.concursosfcc.com.br/concursos/dpeba125/edital_53_de_resultado_preliminar_prova_oral_sub_judice.pdf",
+    "detectadoEm": "2026-12-06"
+  },
+  {
+    "fonte": "fcc-dpeba-125",
+    "orgao": "DPE-BA",
+    "banca": "FCC",
+    "tipo": "retificado",
+    "url": "https://www.concursosfcc.com.br/rybena/web/index.html?file=https://www.concursosfcc.com.br/concursos/dpeba125/edital_54_convocacao_para_comissao_heteroidentificacao_sub_judice.pdf",
+    "detectadoEm": "2026-12-06"
+  },
+  {
+    "fonte": "fcc-dpeba-125",
+    "orgao": "DPE-BA",
+    "banca": "FCC",
+    "tipo": "retificado",
+    "url": "https://www.concursosfcc.com.br/rybena/web/index.html?file=https://www.concursosfcc.com.br/concursos/dpeba125/edital_55_audicao_da_prova_oral__sub_judice_.pdf",
+    "detectadoEm": "2026-12-06"
+  },
+  {
+    "fonte": "fcc-lista",
+    "orgao": "várias",
+    "banca": "FCC",
+    "tipo": "novo",
+    "url": "https://www.concursosfcc.com.br/concursos/dpeam124/index.html",
+    "detectadoEm": "2026-12-06"
+  },
+  {
+    "fonte": "fcc-lista",
+    "orgao": "várias",
+    "banca": "FCC",
+    "tipo": "novo",
+    "url": "https://www.concursosfcc.com.br/concursos/fuflo126/index.html",
+    "detectadoEm": "2026-12-06"
+  },
+  {
+    "fonte": "fcc-lista",
+    "orgao": "várias",
+    "banca": "FCC",
+    "tipo": "novo",
+    "url": "https://www.concursosfcc.com.br/concursos/scmsp226/index.html",
+    "detectadoEm": "2026-12-06"
   }
 ]
