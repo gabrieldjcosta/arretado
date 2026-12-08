@@ -21,3 +21,6 @@ android/.gradle
 android/local.properties
 android/app/build
 android/build
+
+# Saída do fix-layout-shift (vídeos e relatórios de saltos de layout)
+/out/
