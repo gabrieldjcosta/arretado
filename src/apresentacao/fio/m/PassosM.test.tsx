@@ -387,7 +387,9 @@ describe('PraticarM (porteira)', () => {
     const p = props({ ...passo, modo: 'ache_o_erro' }, { semente: 2 });
     com(repo, <PraticarM {...p} alvo={{ normaId: '', artigos: [] }} />);
 
-    expect(await screen.findByText('Nada para praticar aqui.')).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Não foi possível abrir (as perguntas|este passo)/),
+    ).toBeInTheDocument();
     await usuario.click(screen.getByRole('button', { name: 'Seguir' }));
     await waitFor(() => {
       expect(p.aoPular).toHaveBeenCalledTimes(1);
@@ -401,7 +403,9 @@ describe('PraticarM (porteira)', () => {
     const p = props(passo, { semente: 2 });
     com(repo, <PraticarM {...p} alvo={{ normaId: '', artigos: [] }} />);
 
-    expect(await screen.findByText('Nada para praticar aqui.')).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Não foi possível abrir (as perguntas|este passo)/),
+    ).toBeInTheDocument();
     await usuario.click(screen.getByRole('button', { name: 'Seguir' }));
     await waitFor(() => {
       expect(p.aoPular).toHaveBeenCalledTimes(1);
@@ -523,7 +527,9 @@ describe('AcheADiferencaM', () => {
     const p = props({ ...passo(normaId), b: { endereco: 'art99', rotulo: 'Art. 99' } });
     com(repo, <AcheADiferencaM {...p} />);
     expect(
-      await screen.findByText('Não deu para pôr estes dois artigos lado a lado.'),
+      await screen.findByText(
+        'Os dois artigos não estão mais aqui para comparar. Toque em Seguir.',
+      ),
     ).toBeInTheDocument();
   });
 });

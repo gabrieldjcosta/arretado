@@ -240,7 +240,7 @@ export function GuardarFrasesDaPorteira({ erros }: { erros: readonly { fonte: Fo
       </button>
       {estado === 'falhou' && (
         <p className="m-quieto" role="alert" style={{ marginTop: 6 }}>
-          Não foi possível guardar. Nada foi alterado.
+          Não foi possível guardar. Toque no botão para tentar de novo.
         </p>
       )}
     </div>
@@ -299,7 +299,15 @@ function PorteiraM({
       trilho={trilho}
     >
       <Titulo>Certo ou errado?</Titulo>
-      {vazio && <PassoSemNada texto="Nada para praticar aqui." />}
+      {vazio && (
+        <PassoSemNada
+          texto={
+            carga.estado === 'falhou'
+              ? 'Não foi possível abrir as perguntas. Toque em Seguir: nada se perde.'
+              : 'Este passo pergunta só do que você leu, e aqui ainda não há leitura. Toque em Seguir; ele volta depois de uma leitura.'
+          }
+        />
+      )}
       {carga.estado === 'carregando' && <p className="m-quieto">…</p>}
       {!vazio && carga.estado === 'pronto' && (
         <>

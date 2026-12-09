@@ -109,7 +109,15 @@ export function AcheOErroM({
       <p className="m-porque">
         <span className="m-ponto-azul" />É assim que a banca cobra: a lei quase igual.
       </p>
-      {vazio && <PassoSemNada texto="Nada para praticar aqui." />}
+      {vazio && (
+        <PassoSemNada
+          texto={
+            carga.estado === 'falhou'
+              ? 'Não foi possível abrir este passo. Toque em Seguir: nada se perde.'
+              : 'Este passo usa só o que você leu, e aqui ainda não há leitura. Toque em Seguir; ele volta depois de uma leitura.'
+          }
+        />
+      )}
       {carga.estado === 'carregando' && <p className="m-quieto">…</p>}
       {item && t && (
         <>

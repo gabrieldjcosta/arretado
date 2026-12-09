@@ -168,7 +168,15 @@ export function AcheADiferencaM({
       aoPausar={aoPausar}
       trilho={trilho}
     >
-      {vazio && <PassoSemNada texto="Não deu para pôr estes dois artigos lado a lado." />}
+      {vazio && (
+        <PassoSemNada
+          texto={
+            carga.estado === 'falhou'
+              ? 'Não foi possível abrir os dois artigos. Toque em Seguir: nada se perde.'
+              : 'Os dois artigos não estão mais aqui para comparar. Toque em Seguir.'
+          }
+        />
+      )}
       {carga.estado === 'carregando' && <p className="m-quieto">…</p>}
       {par && (
         <>
