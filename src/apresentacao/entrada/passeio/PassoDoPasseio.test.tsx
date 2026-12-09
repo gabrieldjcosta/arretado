@@ -122,8 +122,8 @@ describe('um passo do Passeio (D-D10)', () => {
     simularMovimento('calmo');
     const { ir, titulo, container } = montar(0);
     expect(screen.getByRole('heading', { level: 2 })).toHaveFocus();
-    expect(container.querySelector<HTMLElement>('.z-olhos')?.style.transform).toBe(
-      'translate(-3px,2px)',
+    expect(container.querySelector<HTMLElement>('.z-olhos')?.style.transform).toMatch(
+      /^translate\(-3px, ?2px\)$/,
     );
     ir(1);
     act(() => {
