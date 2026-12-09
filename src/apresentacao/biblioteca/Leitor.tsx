@@ -117,10 +117,11 @@ const MARGEM_DE_TEXTOS = 60;
 const LINHAS_DE_MARGEM = 8;
 const TAMANHO_PADRAO = 18;
 const MAXIMO_DE_RECUO = 4;
-/** A partir daqui (tablet em pé) a estrutura da norma fica ao lado do texto (P4). */
-const LARGURA_DA_ESTRUTURA = 700;
-/** Até aqui (celular) o grupo fixo é a barra de uma linha com o "⋯"; o CSS usa o mesmo corte. */
-const LARGURA_DO_CELULAR = LARGURA_DA_ESTRUTURA - 1;
+/** A partir daqui (desktop com a janela cheia) a estrutura da norma fica ao lado do texto (P4). Abaixo, em tela dividida
+ * ou tablet, o texto ganha a largura toda e a estrutura abre na folha do sumário (pelo "⋯" e pela bandeja). */
+const LARGURA_DA_ESTRUTURA = 1200;
+/** Até aqui (celular) o grupo fixo é a barra de uma linha com o "⋯"; o CSS usa o mesmo corte (700 px). */
+const LARGURA_DO_CELULAR = 699;
 /**
  * Quanto tempo o aviso rápido (a origem da estrela, o cartão criado) fica por extenso acima do grupo
  * fixo, depois do toque.
@@ -645,8 +646,8 @@ function LeitorAberto({
       setVoltando(volta !== undefined);
       setRetorno((r) => ({ linha: volta, vez: r.vez + 1 }));
     } else if (!antes && porArtigo) {
-      // A lista sai da página com as linhas medidas na largura de agora. A estrutura da norma (700
-      // a 1199 px) some no modo foco, então a coluna da lista que volta tem outra largura, e o que
+      // A lista sai da página com as linhas medidas na largura de agora. A estrutura da norma (1200 px ou mais)
+      //  some no modo foco, então a coluna da lista que volta tem outra largura, e o que
       // o virtualizador guardou é de outra: cada linha de cima encolhe ao ser medida de novo, e essa
       // remedida ele só compensa com a rolagem parada ou indo para baixo. Descartadas aqui, a lista
       // que volta mede as linhas como numa abertura nova, cuja primeira medida ele sempre compensa.
@@ -656,7 +657,7 @@ function LeitorAberto({
   }, [porArtigo, ordem, unidades, linhas, artigoAtual, measure]);
 
   // Modo foco (11.1): a moldura do Shell some (atributo na raiz; ver estilos.css) e o leitor tira a
-  // barra dele. A troca muda o que fica acima da lista e, com a estrutura ao lado (700 a 1199 px),
+  // barra dele. A troca muda o que fica acima da lista e, com a estrutura ao lado (1200 px ou mais),
   // a largura da coluna: o mesmo dispositivo continua no alto da tela, na mesma altura dentro da
   // linha. A conta parte da rolagem de antes da troca (o navegador pode já tê-la ajustado ao tirar a
   // moldura), é feita antes da pintura e conferida nos quadros seguintes (as linhas se remedem).
@@ -748,7 +749,7 @@ function LeitorAberto({
         };
         garantirRolagem(destino);
         window.scrollTo(0, destino);
-        // Com a estrutura ao lado (700 a 1199 px) a coluna do texto muda de largura na troca: as
+        // Com a estrutura ao lado (1200 px ou mais) a coluna do texto muda de largura na troca: as
         // linhas de cima só são remedidas depois da pintura e o alto sai do lugar (o virtualizador
         // não compensa quando a rolagem acabou de subir). Por isso a conferência dura alguns
         // quadros, e a rolagem da pessoa a encerra.

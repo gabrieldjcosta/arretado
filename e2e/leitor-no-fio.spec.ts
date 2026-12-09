@@ -100,7 +100,7 @@ test('nada do Leitor fica debaixo do cabeçalho da casca: o fio da rolagem encos
     window.scrollBy(0, 1400);
   });
   await expect.poll(async () => (await medir(page)).rolagem).toBeGreaterThan(1000);
-  // O fio só se desenha depois de a pessoa rolar; o sumário (de 700 px para cima) leva um quadro para grudar.
+  // O fio só se desenha depois de a pessoa rolar; o sumário (de 1200 px para cima) leva um quadro para grudar.
   await expect(page.locator('.fio-da-rolagem')).toHaveCount(1);
   const m = await medir(page);
   if (!m.cabecalho || !m.fioDaRolagem || !m.ferramentas) throw new Error('sem as caixas do Leitor');
@@ -119,12 +119,12 @@ test('nada do Leitor fica debaixo do cabeçalho da casca: o fio da rolagem encos
     Math.abs(m.fioDaRolagem.topo - fimDoCabecalho - trilha),
     'o fio da rolagem',
   ).toBeLessThanOrEqual(1);
-  if (m.largura >= 700) {
+  if (m.largura >= 1200) {
     if (!m.estrutura) throw new Error('sem o sumário');
     expect(m.estrutura.posicao).toBe('sticky');
     expect(m.estrutura.topo, 'o sumário').toBeGreaterThanOrEqual(fimDoCabecalho);
   } else {
-    expect(m.estrutura, 'no celular o sumário não se desenha').toBeNull();
+    expect(m.estrutura, 'abaixo de 1200 px o sumário não se desenha').toBeNull();
   }
   // As ferramentas: ao lado do texto e abaixo do cabeçalho de 1200 px para cima (o trilho); no canto ou na barra
   // de baixo nas outras larguras, longe dele de todo jeito.
