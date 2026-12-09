@@ -960,3 +960,41 @@ test('o Caderno de Frases se mexe como o mockup: a folha sobe em 460 ms, as Fras
   );
   expect(desce).toHaveLength(1);
 });
+
+test('a alça da folha tem área de toque de 24 px, "Fixar no alto" avisa o que fez e a falha de "Mudar disciplina" tem região pronta', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await prepararOVaral(page);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await irAoFolhetoDasNormas(page);
+
+  await page.getByRole('button', { name: 'Mais ações de LEP' }).click();
+  const acoes = page.getByRole('dialog', { name: 'LEP' });
+  await expect(acoes).toBeVisible();
+  // O desenho tem 5 px; o toque 10 px acima e abaixo dele ainda cai na alça (WCAG 2.5.8).
+  await expect
+    .poll(() =>
+      acoes.locator('.m-alca').evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const meio = r.top + r.height / 2;
+        return [-10, 0, 10].every((d) => document.elementFromPoint(x, meio + d) === el);
+      }),
+    )
+    .toBe(true);
+
+  // A folha fecha e a linha sobe: o leitor de tela só fica sabendo pelo aviso.
+  await acoes.getByRole('button', { name: 'Fixar no alto' }).click();
+  await expect(acoes).toBeHidden();
+  await expect(page.getByRole('status').filter({ hasText: 'LEP foi para o alto.' })).toBeVisible();
+
+  // A região do alerta já existe, vazia, quando a folha de disciplina abre.
+  await page.getByRole('button', { name: 'Mais ações de LEP' }).click();
+  await acoes.getByRole('button', { name: 'Mudar disciplina' }).click();
+  const disciplina = page.getByRole('dialog', { name: 'LEP' });
+  await expect(disciplina.getByRole('button', { name: 'Pronto' })).toBeVisible();
+  await expect(disciplina.getByRole('alert')).toHaveText('');
+  await semViolacoesNoFio(page);
+});

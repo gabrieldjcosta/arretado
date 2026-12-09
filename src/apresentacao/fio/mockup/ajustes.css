@@ -1462,3 +1462,14 @@ html[data-texto-fio] .m-fio .m-proximo {
   outline: 2px solid var(--m-ponto);
   outline-offset: 2px;
 }
+
+/* A alça da folha tem 44×5 px desenhados (a do mockup), pequena demais para tocar (WCAG 2.5.8, mínimo de 24 px): a área de
+   toque cresce por um pseudoelemento e o desenho não muda. Só o que está sobre a alça (o espaço em volta, sem botão) é coberto. */
+.m-fio .m-folha .m-alca {
+  position: relative;
+}
+.m-fio .m-folha .m-alca::before {
+  content: '';
+  position: absolute;
+  inset: -16px 0;
+}

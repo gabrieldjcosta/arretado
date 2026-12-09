@@ -346,6 +346,8 @@ function ListaDoFolheto({ qual }: { qual: Qual }) {
         rotulo: fixa ? 'Soltar do alto' : 'Fixar no alto',
         fazer: () => {
           fixarNoAlto(qual, l.id, !fixa);
+          // A folha fecha e a linha muda de lugar: quem usa leitor de tela só fica sabendo pelo aviso.
+          avisar(fixa ? `${l.nome} saiu do alto.` : `${l.nome} foi para o alto.`);
         },
       },
       {
