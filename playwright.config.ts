@@ -64,13 +64,13 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `npm run build && npx vite preview --port ${String(PORTA)} --strictPort`,
+      command: `npm run build && npx vite preview --port ${String(PORTA)} --strictPort --bypass-lock`,
       port: PORTA,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },
     {
-      command: `npx vite build --mode e2e-conta --outDir ${SAIDA_CONTA} --emptyOutDir && npx vite preview --outDir ${SAIDA_CONTA} --port ${String(PORTA_CONTA)} --strictPort`,
+      command: `npx vite build --mode e2e-conta --outDir ${SAIDA_CONTA} --emptyOutDir && npx vite preview --outDir ${SAIDA_CONTA} --port ${String(PORTA_CONTA)} --strictPort --bypass-lock`,
       port: PORTA_CONTA,
       env: { VITE_CONTA: '1' },
       reuseExistingServer: !process.env.CI,
