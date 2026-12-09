@@ -1879,7 +1879,7 @@ test('Ponto de luz no Leitor: o lido sobre a faixa da folha com o ponto de luz n
 }, info) => {
   test.setTimeout(180_000);
   const toque = info.project.name !== 'desktop';
-  const comPainel = (page.viewportSize()?.width ?? 0) >= 1100;
+  const comPainel = (page.viewportSize()?.width ?? 0) >= 1200;
   await importarEPublicar(page, 'lep-compilado', 'LEP');
   await page.getByRole('region', { name: 'Normas' }).getByRole('link', { name: /LEP/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'LEP' })).toBeVisible();
@@ -2302,7 +2302,7 @@ test('sumário da norma: no celular o "⋯" abre a folha com todos os blocos, o 
   test.setTimeout(180_000);
   const toque = info.project.name !== 'desktop';
   const largo = (page.viewportSize()?.width ?? 0) >= 700;
-  const comPainel = (page.viewportSize()?.width ?? 0) >= 1100;
+  const comPainel = (page.viewportSize()?.width ?? 0) >= 1200;
   await importarEPublicar(page, 'lep-compilado', 'LEP');
   await page.getByRole('region', { name: 'Normas' }).getByRole('link', { name: /LEP/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'LEP' })).toBeVisible();
@@ -2316,7 +2316,7 @@ test('sumário da norma: no celular o "⋯" abre a folha com todos os blocos, o 
   await alinharNoAlto(page, art41);
 
   if (largo) {
-    // Com o painel ao lado do texto (1100 px para cima) o "⋯" não repete o sumário; abaixo disso ele o oferece.
+    // Com o painel ao lado do texto (1200 px para cima) o "⋯" não repete o sumário; abaixo disso ele o oferece.
     await apertar(maisDoLeitor(page), toque);
     await expect(menu.getByRole('button')).toHaveText([
       ...(comPainel ? [] : [/^Sumário/]),

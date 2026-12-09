@@ -2386,7 +2386,7 @@ describe('Ponto de luz no Leitor (P4)', () => {
       Object.defineProperty(window, 'innerHeight', { configurable: true, value: alturaDaTela });
     });
 
-    it('de 1100 px para cima, mostra os blocos com o estado de cada um e a de agora marcada', async () => {
+    it('de 1200 px para cima, mostra os blocos com o estado de cada um e a de agora marcada', async () => {
       larguraDaJanela(1280);
       const { repo } = await repositorioDeTeste();
       const norma = await publicar(repo, LEI_DE_BLOCOS);
@@ -2906,7 +2906,7 @@ describe('o "⋯" que lê e o "+" que cria, no Leitor (D-D24)', () => {
     nomesDosBotoes(screen.getByRole('group', { name: 'Ferramentas da leitura' }));
 
   it.each([390, 768, 1280])(
-    'a barra tem Buscar, Modo foco e o ⋯ em %i px; Filtrar, Ações e os ajustes de leitura moram no ⋯, a dois toques (abaixo de 1100 px, o sumário também); criar é com o "+"',
+    'a barra tem Buscar, Modo foco e o ⋯ em %i px; Filtrar, Ações e os ajustes de leitura moram no ⋯, a dois toques (abaixo de 1200 px, o sumário também); criar é com o "+"',
     async (largura) => {
       janelaDe(largura);
       const { repo } = await repositorioDeTeste();
@@ -2932,8 +2932,8 @@ describe('o "⋯" que lê e o "+" que cria, no Leitor (D-D24)', () => {
         within(menu)
           .getAllByRole('button')
           .map((b) => b.firstElementChild?.textContent),
-        // Abaixo de 1100 px o sumário abre a lista; de 1100 px para cima o painel da estrutura já está ao lado do texto.
-      ).toEqual([...(largura < 1100 ? ['Sumário'] : []), 'Filtrar', 'Ações', 'Ajustes de leitura']);
+        // Abaixo de 1200 px o sumário abre a lista; de 1200 px para cima o painel da estrutura já está ao lado do texto.
+      ).toEqual([...(largura < 1200 ? ['Sumário'] : []), 'Filtrar', 'Ações', 'Ajustes de leitura']);
 
       // Filtrar: o diálogo abre e o menu fecha (a volta do foco ao ⋯, ao fechar o diálogo, é do E2E:
       // o jsdom não tem <dialog> modal).
