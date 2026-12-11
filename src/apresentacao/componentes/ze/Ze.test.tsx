@@ -216,8 +216,8 @@ describe('o controle do Zé: o traço, a luz e as partes', () => {
     expect(container.querySelector<SVGElement>('.z-olhos')?.style.transform).toBe('none');
     simularMovimento('normal');
     controle.olhar(3);
-    expect(container.querySelector<SVGElement>('.z-olhos')?.style.transform).toBe(
-      'translate(3px,0px)',
+    expect(container.querySelector<SVGElement>('.z-olhos')?.style.transform).toMatch(
+      /^translate\(3px(, ?0px)?\)$/,
     );
   });
 
