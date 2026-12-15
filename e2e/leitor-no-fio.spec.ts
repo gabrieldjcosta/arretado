@@ -120,7 +120,7 @@ test('nada do Leitor fica debaixo do cabeçalho da casca: o fio da rolagem encos
           document.querySelector('.fio-da-rolagem')?.getBoundingClientRect().top ?? 0,
           document.querySelector('.trilha-da-norma')?.getBoundingClientRect().height ?? 0,
         ]);
-        return Math.abs((fio ?? 0) - fimDoCabecalho - (trilha ?? 0));
+        return Math.abs(fio - fimDoCabecalho - trilha);
       },
       { message: 'o fio da rolagem' },
     )
