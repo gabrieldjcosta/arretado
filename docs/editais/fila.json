@@ -1158,5 +1158,21 @@
     "tipo": "novo",
     "url": "https://www.concursosfcc.com.br/concursos/scmsp126/index.html",
     "detectadoEm": "2026-12-09"
+  },
+  {
+    "fonte": "fcc-dpeba-125",
+    "orgao": "DPE-BA",
+    "banca": "FCC",
+    "tipo": "retificado",
+    "url": "https://www.concursosfcc.com.br/rybena/web/index.html?file=https://www.concursosfcc.com.br/concursos/dpeba125/edital_56_de_convocacao_oral_e_titulos_sub_judice.pdf",
+    "detectadoEm": "2026-12-17"
+  },
+  {
+    "fonte": "fcc-lista",
+    "orgao": "várias",
+    "banca": "FCC",
+    "tipo": "novo",
+    "url": "https://www.concursosfcc.com.br/concursos/dpesp126/index.html",
+    "detectadoEm": "2026-12-17"
   }
 ]
