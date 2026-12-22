@@ -15,8 +15,8 @@ import { chegadaPossivel } from '../regras';
 
 /**
  * Há Sessão ativa ou pausada hoje? Lê só as Sessões de hoje, pelo índice da data, e não as quatro coleções
- * inteiras do `resumoDoDia`: a tela cheia só abre depois desta leitura, então ela tem de custar o mesmo com
- * um mês ou com três anos de estudo. Mesma regra de antes (inclusive as excluídas, como no `resumoDoDia`).
+ * inteiras: a tela cheia só abre depois desta leitura, então ela tem de custar o mesmo com
+ * um mês ou com três anos de estudo. Mesma regra de antes (inclusive as excluídas).
  */
 async function haSessaoAbertaHoje(repo: Repositorio): Promise<boolean> {
   const hoje = [repo.ctx.usuarioId, dataCivil(repo.ctx.agora())];
