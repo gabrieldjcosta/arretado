@@ -112,13 +112,19 @@ test('nada do Leitor fica debaixo do cabeçalho da casca: o fio da rolagem encos
   expect(fimDoCabecalho).toBeGreaterThan(40);
 
   // Sem o painel ao lado do texto, a trilha da norma fica presa logo abaixo do cabeçalho e o fio passa por baixo dela.
-  const trilha = await page.evaluate(
-    () => document.querySelector('.trilha-da-norma')?.getBoundingClientRect().height ?? 0,
-  );
-  expect(
-    Math.abs(m.fioDaRolagem.topo - fimDoCabecalho - trilha),
-    'o fio da rolagem',
-  ).toBeLessThanOrEqual(1);
+  // A trilha entra num quadro depois do fio; espera o desenho assentar antes de medir.
+  await expect
+    .poll(
+      async () => {
+        const [fio, trilha] = await page.evaluate(() => [
+          document.querySelector('.fio-da-rolagem')?.getBoundingClientRect().top ?? 0,
+          document.querySelector('.trilha-da-norma')?.getBoundingClientRect().height ?? 0,
+        ]);
+        return Math.abs(fio - fimDoCabecalho - trilha);
+      },
+      { message: 'o fio da rolagem' },
+    )
+    .toBeLessThanOrEqual(1);
   if (m.largura >= 1200) {
     if (!m.estrutura) throw new Error('sem o sumário');
     expect(m.estrutura.posicao).toBe('sticky');

@@ -282,11 +282,10 @@ function ConteudoDasDisciplinas({
           {OUTROS}
         </button>
       </div>
-      {falhou && (
-        <p className="m-quieto" role="alert">
-          Não deu para mudar agora. Nada se perdeu; tente de novo.
-        </p>
-      )}
+      {/* A região existe vazia desde o início: o alerta que nasce já com o texto nem sempre é anunciado. */}
+      <p className={falhou ? 'm-quieto' : 'm-so-leitor'} role="alert">
+        {falhou && 'Não deu para mudar agora. Nada se perdeu; tente de novo.'}
+      </p>
       <div className="m-fim-folha">
         <button type="button" className="m-acao" disabled={!mexeu || ocupado} onClick={salvar}>
           Pronto
