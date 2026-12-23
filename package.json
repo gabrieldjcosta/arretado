@@ -45,7 +45,7 @@
     "@supabase/supabase-js": "2.120.1",
     "@tanstack/react-virtual": "3.14.13",
     "dexie": "^4.4.7",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.2",
     "fflate": "^0.8.4",
     "motion": "^14.10.1",
     "react": "^19.3.1",
