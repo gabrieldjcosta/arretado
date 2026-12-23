@@ -8,6 +8,15 @@ import { expect, importarEPublicar, semViolacoes, test } from './apoio';
 // medem no `leitor.spec.ts` (`distanciaDoAlto`); a barra de baixo do celular, no `leitor-celular.spec.ts`.
 
 const pilula = (page: Page) => page.getByRole('navigation', { name: 'Lugares' });
+
+/** Na norma os lugares saem da frente. Do tablet deitado para cima (700 px) a nav mora no menu lateral (layout B, 17/11):
+ * ali ela fica recolhida, só os ícones, sem lugar aceso. Abaixo disso a pílula sai de cena. */
+async function lugaresForaDaFrente(page: Page) {
+  if ((page.viewportSize()?.width ?? 0) >= 700) {
+    await expect(page.locator('.menu-lateral')).toHaveAttribute('data-aberto', 'nao');
+    await expect(pilula(page).locator('[aria-current="page"]')).toHaveCount(0);
+  } else await expect(pilula(page)).toHaveCount(0);
+}
 const voltar = (page: Page) => page.getByRole('link', { name: 'Voltar', exact: true });
 const tituloDaLep = (page: Page) => page.getByRole('heading', { level: 1, name: 'LEP' });
 
@@ -44,7 +53,7 @@ const medir = (page: Page) =>
     };
   });
 
-test('dentro da norma a pílula dos lugares fica de fora, em qualquer largura, e volta ao sair dela', async ({
+test('dentro da norma os lugares ficam de fora, em qualquer largura, e volta ao sair dela', async ({
   page,
 }) => {
   test.setTimeout(120_000);
@@ -53,7 +62,7 @@ test('dentro da norma a pílula dos lugares fica de fora, em qualquer largura, e
   await expect(pilula(page)).toBeVisible();
   await page.getByRole('region', { name: 'Normas' }).getByRole('link', { name: /LEP/ }).click();
   await expect(tituloDaLep(page)).toBeVisible();
-  await expect(pilula(page)).toHaveCount(0);
+  await lugaresForaDaFrente(page);
   await expect(page.locator('.fio-topo')).toBeVisible();
 
   // Nem rolando para baixo e de volta para cima (era quando ela reaparecia, por cima do texto e da barra do Leitor).
@@ -63,7 +72,7 @@ test('dentro da norma a pílula dos lugares fica de fora, em qualquer largura, e
   await page.evaluate(() => {
     window.scrollBy(0, -120);
   });
-  await expect(pilula(page)).toHaveCount(0);
+  await lugaresForaDaFrente(page);
   expect((await medir(page)).sobraDeLado).toBeLessThanOrEqual(0);
   await semViolacoes(page);
 
@@ -71,7 +80,7 @@ test('dentro da norma a pílula dos lugares fica de fora, em qualquer largura, e
   await page.keyboard.press('f');
   await expect(page).toHaveURL(/[?&]foco=/);
   await expect(page.locator('.fio-topo')).toBeHidden();
-  await expect(pilula(page)).toHaveCount(0);
+  await expect(pilula(page)).toBeHidden();
   await page.keyboard.press('Escape');
   await expect(page).not.toHaveURL(/foco=/);
   await expect(page.locator('.fio-topo')).toBeVisible();
@@ -91,7 +100,7 @@ test('nada do Leitor fica debaixo do cabeçalho da casca: o fio da rolagem encos
     window.scrollBy(0, 1400);
   });
   await expect.poll(async () => (await medir(page)).rolagem).toBeGreaterThan(1000);
-  // O fio só se desenha depois de a pessoa rolar; o sumário (de 700 px para cima) leva um quadro para grudar.
+  // O fio só se desenha depois de a pessoa rolar; o sumário (de 1200 px para cima) leva um quadro para grudar.
   await expect(page.locator('.fio-da-rolagem')).toHaveCount(1);
   const m = await medir(page);
   if (!m.cabecalho || !m.fioDaRolagem || !m.ferramentas) throw new Error('sem as caixas do Leitor');
@@ -102,13 +111,26 @@ test('nada do Leitor fica debaixo do cabeçalho da casca: o fio da rolagem encos
   expect(m.cabecalho.topo).toBe(0);
   expect(fimDoCabecalho).toBeGreaterThan(40);
 
-  expect(Math.abs(m.fioDaRolagem.topo - fimDoCabecalho), 'o fio da rolagem').toBeLessThanOrEqual(1);
-  if (m.largura >= 700) {
+  // Sem o painel ao lado do texto, a trilha da norma fica presa logo abaixo do cabeçalho e o fio passa por baixo dela.
+  // A trilha entra num quadro depois do fio; espera o desenho assentar antes de medir.
+  await expect
+    .poll(
+      async () => {
+        const [fio, trilha] = await page.evaluate(() => [
+          document.querySelector('.fio-da-rolagem')?.getBoundingClientRect().top ?? 0,
+          document.querySelector('.trilha-da-norma')?.getBoundingClientRect().height ?? 0,
+        ]);
+        return Math.abs(fio - fimDoCabecalho - trilha);
+      },
+      { message: 'o fio da rolagem' },
+    )
+    .toBeLessThanOrEqual(1);
+  if (m.largura >= 1200) {
     if (!m.estrutura) throw new Error('sem o sumário');
     expect(m.estrutura.posicao).toBe('sticky');
     expect(m.estrutura.topo, 'o sumário').toBeGreaterThanOrEqual(fimDoCabecalho);
   } else {
-    expect(m.estrutura, 'no celular o sumário não se desenha').toBeNull();
+    expect(m.estrutura, 'abaixo de 1200 px o sumário não se desenha').toBeNull();
   }
   // As ferramentas: ao lado do texto e abaixo do cabeçalho de 1200 px para cima (o trilho); no canto ou na barra
   // de baixo nas outras larguras, longe dele de todo jeito.

@@ -2386,8 +2386,8 @@ describe('Ponto de luz no Leitor (P4)', () => {
       Object.defineProperty(window, 'innerHeight', { configurable: true, value: alturaDaTela });
     });
 
-    it('de 700 px para cima, mostra os blocos com o estado de cada um e a de agora marcada', async () => {
-      larguraDaJanela(768);
+    it('de 1200 px para cima, mostra os blocos com o estado de cada um e a de agora marcada', async () => {
+      larguraDaJanela(1280);
       const { repo } = await repositorioDeTeste();
       const norma = await publicar(repo, LEI_DE_BLOCOS);
       const usuario = abrirLeitor(repo, `#/biblioteca/normas/${norma.id}`);
@@ -2403,21 +2403,22 @@ describe('Ponto de luz no Leitor (P4)', () => {
       );
       expect(await bloco(/^TÍTULO II DO FIM, ainda não lida$/)).toBeInTheDocument();
       expect(within(estrutura).queryByRole('button', { name: /CAPÍTULO/ })).toBeNull();
+      expect(within(estrutura).getByText(/artigos · nada lido ainda/)).toBeInTheDocument();
 
-      // A leitura entra no capítulo I (sem seções): a lista passa a ser a dos capítulos do título,
-      // com o título acima, como caminho, e o capítulo I como o de agora.
+      // A leitura entra no capítulo I (sem seções): a árvore abre o título dele, e o capítulo I é o de agora.
       rolarPara(linhaDoDispositivo('art1') * 60);
       const capitulo1 = await bloco(/^CAPÍTULO I DA EXECUÇÃO, ainda não lida$/);
       expect(capitulo1).toHaveAttribute('aria-current', 'location');
       expect(await bloco(/^CAPÍTULO II DO CONDENADO, ainda não lida$/)).not.toHaveAttribute(
         'aria-current',
       );
-      expect(
-        within(estrutura).getByRole('button', { name: /^TÍTULO I, DO OBJETO$/ }),
-      ).toBeVisible();
+      expect(within(estrutura).getByRole('button', { name: /^TÍTULO I DO OBJETO/ })).toBeVisible();
 
       // "Lido até aqui" no art. 1º: o capítulo I está em leitura (atual); o II, não lido.
       await usuario.click(screen.getByRole('button', { name: 'Lido até aqui' }));
+      expect(
+        await within(estrutura).findByText(/^Art\. 1 de \d+ · \d+% lido$/),
+      ).toBeInTheDocument();
       expect(await bloco(/^CAPÍTULO I DA EXECUÇÃO, em leitura$/)).toBeInTheDocument();
       expect(await bloco(/^CAPÍTULO II DO CONDENADO, ainda não lida$/)).toBeInTheDocument();
 
@@ -2441,7 +2442,7 @@ describe('Ponto de luz no Leitor (P4)', () => {
     });
 
     it('no capítulo que tem seções, ele é o de agora e as seções ficam logo abaixo, cada uma com o seu estado', async () => {
-      larguraDaJanela(1024);
+      larguraDaJanela(1280);
       const { repo } = await repositorioDeTeste();
       const norma = await publicar(repo, LEI_COM_SECOES);
       const usuario = abrirLeitor(repo, `#/biblioteca/normas/${norma.id}`);
@@ -2464,16 +2465,14 @@ describe('Ponto de luz no Leitor (P4)', () => {
           }),
         ).toHaveAttribute('aria-current', 'location');
       });
-      const dentro = await within(estrutura).findByRole('list', { name: 'Dentro de CAPÍTULO I' });
       expect(
-        await within(dentro).findByRole('button', { name: /^Seção I Disposições Gerais/ }),
+        await within(estrutura).findByRole('button', { name: /^Seção I Disposições Gerais/ }),
       ).not.toHaveAttribute('aria-current');
-      expect(within(dentro).getAllByRole('listitem')).toHaveLength(2);
-      // O outro capítulo é irmão, sem nada dentro dele.
+      expect(within(estrutura).getByRole('button', { name: /^Seção II/ })).toBeInTheDocument();
+      // O outro capítulo é irmão, sem nada dentro dele (fechado, como as seções do outro capítulo).
       expect(
         within(estrutura).getByRole('button', { name: /^CAPÍTULO II DO CONDENADO/ }),
       ).not.toHaveAttribute('aria-current');
-      expect(within(estrutura).queryByRole('list', { name: 'Dentro de CAPÍTULO II' })).toBeNull();
 
       // Lido até o art. 1º, o único artigo da seção I: ela está lida.
       rolarPara(linhaDoDispositivo('art1') * 60);
@@ -2489,18 +2488,17 @@ describe('Ponto de luz no Leitor (P4)', () => {
           within(estrutura).getByRole('button', { name: /^Seção I Disposições Gerais, lida$/ }),
         ).toHaveAttribute('aria-current', 'location');
       });
-      expect(within(estrutura).queryByRole('list', { name: /^Dentro de/ })).toBeNull();
       expect(
         within(estrutura).getByRole('button', { name: /^Seção II Dos Regimes, ainda não lida$/ }),
       ).toBeInTheDocument();
       expect(
-        within(estrutura).getByRole('button', { name: /^CAPÍTULO I, DA EXECUÇÃO$/ }),
+        within(estrutura).getByRole('button', { name: /^CAPÍTULO I DA EXECUÇÃO/ }),
       ).toBeVisible();
     });
 
     it('segue a linha de leitura, um quarto da tela abaixo do alto: o capítulo que está por entrar já é o de agora', async () => {
       Object.defineProperty(window, 'innerHeight', { configurable: true, value: 400 });
-      larguraDaJanela(768);
+      larguraDaJanela(1280);
       const { repo } = await repositorioDeTeste();
       const norma = await publicar(repo, LEI_DE_BLOCOS);
       abrirLeitor(repo, `#/biblioteca/normas/${norma.id}`);
@@ -2523,7 +2521,7 @@ describe('Ponto de luz no Leitor (P4)', () => {
     });
 
     it('tocar num bloco leva o texto até ele', async () => {
-      larguraDaJanela(1024);
+      larguraDaJanela(1280);
       const { repo } = await repositorioDeTeste();
       const norma = await publicar(repo, LEI_DE_BLOCOS);
       const usuario = abrirLeitor(repo, `#/biblioteca/normas/${norma.id}`);
@@ -2543,7 +2541,7 @@ describe('Ponto de luz no Leitor (P4)', () => {
     });
 
     it('com um filtro que esconde o bloco, tocar nele desliga o filtro e avisa', async () => {
-      larguraDaJanela(1024);
+      larguraDaJanela(1280);
       const { repo } = await repositorioDeTeste();
       const norma = await publicar(repo, LEI_DE_BLOCOS);
       const aberta = await abrirNorma(repo, norma.id);
@@ -2563,9 +2561,8 @@ describe('Ponto de luz no Leitor (P4)', () => {
       await usuario.click(within(dialogo).getByRole('button', { name: 'Mostrar' }));
       expect(document.querySelector('[data-endereco="tit1.cap1"]')).toBeNull();
 
-      // Com o filtro, o alto da tela é outro e a estrutura segue: o título que abre a lista é o de
+      // Com o filtro, o alto da tela é outro e a estrutura segue: o título que abre a árvore é o de
       // agora, com os capítulos dele logo abaixo. O capítulo I é o que o filtro escondeu.
-      await within(estrutura).findByRole('list', { name: 'Dentro de TÍTULO I' });
       await usuario.click(
         await within(estrutura).findByRole('button', { name: /^CAPÍTULO I DA EXECUÇÃO/ }),
       );
@@ -2639,7 +2636,7 @@ describe('Ponto de luz no Leitor (P4)', () => {
       });
 
       it('com o painel ao lado do texto o "⋯" não oferece o sumário; no modo foco, sem o painel, a bandeja oferece', async () => {
-        larguraDaJanela(1024);
+        larguraDaJanela(1280);
         const { repo } = await repositorioDeTeste();
         const norma = await publicar(repo, LEI_DE_BLOCOS);
         const usuario = abrirLeitor(repo, `#/biblioteca/normas/${norma.id}`);
@@ -2684,7 +2681,7 @@ describe('Ponto de luz no Leitor (P4)', () => {
     });
 
     it('não aparece no modo foco, que tira tudo o que não é o texto', async () => {
-      larguraDaJanela(1024);
+      larguraDaJanela(1280);
       const { repo } = await repositorioDeTeste();
       const norma = await publicar(repo, LEI_DE_BLOCOS);
       abrirLeitor(repo, `#/biblioteca/normas/${norma.id}?foco=texto`);
@@ -2693,7 +2690,7 @@ describe('Ponto de luz no Leitor (P4)', () => {
     });
 
     it('não aparece numa norma sem títulos nem capítulos para listar', async () => {
-      larguraDaJanela(1024);
+      larguraDaJanela(1280);
       const { repo } = await repositorioDeTeste();
       const norma = await publicar(repo, LEI_SEM_BLOCOS);
       abrirLeitor(repo, `#/biblioteca/normas/${norma.id}`);
@@ -2909,7 +2906,7 @@ describe('o "⋯" que lê e o "+" que cria, no Leitor (D-D24)', () => {
     nomesDosBotoes(screen.getByRole('group', { name: 'Ferramentas da leitura' }));
 
   it.each([390, 768, 1280])(
-    'a barra tem Buscar, Modo foco e o ⋯ em %i px; Filtrar, Ações e os ajustes de leitura moram no ⋯, a dois toques (no celular, o sumário também); criar é com o "+"',
+    'a barra tem Buscar, Modo foco e o ⋯ em %i px; Filtrar, Ações e os ajustes de leitura moram no ⋯, a dois toques (abaixo de 1200 px, o sumário também); criar é com o "+"',
     async (largura) => {
       janelaDe(largura);
       const { repo } = await repositorioDeTeste();
@@ -2935,8 +2932,8 @@ describe('o "⋯" que lê e o "+" que cria, no Leitor (D-D24)', () => {
         within(menu)
           .getAllByRole('button')
           .map((b) => b.firstElementChild?.textContent),
-        // No celular o sumário abre a lista; de 700 px para cima o painel da estrutura já está ao lado do texto.
-      ).toEqual([...(largura < 700 ? ['Sumário'] : []), 'Filtrar', 'Ações', 'Ajustes de leitura']);
+        // Abaixo de 1200 px o sumário abre a lista; de 1200 px para cima o painel da estrutura já está ao lado do texto.
+      ).toEqual([...(largura < 1200 ? ['Sumário'] : []), 'Filtrar', 'Ações', 'Ajustes de leitura']);
 
       // Filtrar: o diálogo abre e o menu fecha (a volta do foco ao ⋯, ao fechar o diálogo, é do E2E:
       // o jsdom não tem <dialog> modal).

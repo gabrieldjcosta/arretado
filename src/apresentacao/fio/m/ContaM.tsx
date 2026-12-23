@@ -6,9 +6,16 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { alterarPreferencias, obterPreferencias } from '../../../core/preferencias';
 import { estadoDaSincronizacao, ROTULO_DO_ESTADO } from '../../../core/sincronizacao/estado';
+import {
+  desligarLembrete,
+  lerLembrete,
+  ligarLembrete,
+  naCasca,
+} from '../../../integracoes/casca/lembrete';
 import { lembreteDeBackup } from '../../../dominios/dados/lembrete-de-backup';
 import { contasHabilitadas } from '../../../integracoes/conta';
 import { aplicarAtualizacao, useAtualizacaoPronta } from '../../../offline/registro';
+import { useInstalacao } from '../../../suporte/instalacao';
 import { carregarBackup } from '../../componentes/backup-pendente';
 import { useDados, useRepositorio } from '../../dados/contexto';
 import { escolherMovimento } from '../../movimento-escolhido';
@@ -54,6 +61,89 @@ function Linha({
       </span>
       <Seta />
     </button>
+  );
+}
+
+/** Convite para instalar o app (Android, Windows) ou o passo a passo (iOS). Some onde não se aplica. Instalado, o foco volta ao título da folha. */
+function LinhaDeInstalacao({ idDoTitulo }: { idDoTitulo: string }) {
+  const { estado, instalar } = useInstalacao();
+  if (estado === 'passo-a-passo-ios') {
+    return (
+      <div className="m-linha-conta">
+        <span>
+          Instalar no aparelho
+          <small>No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.</small>
+        </span>
+      </div>
+    );
+  }
+  if (estado !== 'convite') return null;
+  return (
+    <Linha
+      pequeno="abre em janela própria e funciona sem internet"
+      aoToque={() => {
+        void instalar().then(() => {
+          const titulo = document.getElementById(idDoTitulo);
+          titulo?.setAttribute('tabindex', '-1');
+          titulo?.focus();
+        });
+      }}
+    >
+      Instalar no aparelho
+    </Linha>
+  );
+}
+
+/** Lembrete diário de estudo: só no app instalado (a notificação é local, agendada pelo aparelho). */
+function LinhaDoLembrete() {
+  const [estado, setEstado] = useState(lerLembrete);
+  const [negado, setNegado] = useState(false);
+  if (!naCasca()) return null;
+  const ligar = (hora: string) => {
+    ligarLembrete(hora)
+      .then((ok) => {
+        setNegado(!ok);
+      })
+      .catch(() => {
+        setNegado(true);
+      })
+      .finally(() => {
+        setEstado(lerLembrete());
+      });
+  };
+  return (
+    <>
+      <Linha
+        pequeno={
+          negado
+            ? 'A permissão de notificação está desligada nas configurações do aparelho.'
+            : estado.ligado
+              ? `Todo dia às ${estado.hora}. Toque para desligar.`
+              : 'Uma notificação por dia, no horário que você escolher.'
+        }
+        aoToque={() => {
+          if (estado.ligado)
+            void desligarLembrete().then(() => {
+              setEstado(lerLembrete());
+            });
+          else ligar(estado.hora);
+        }}
+      >
+        Lembrete diário
+      </Linha>
+      {estado.ligado && (
+        <label className="m-linha-conta">
+          <span>Horário do lembrete</span>
+          <input
+            type="time"
+            value={estado.hora}
+            onChange={(e) => {
+              if (e.target.value) ligar(e.target.value);
+            }}
+          />
+        </label>
+      )}
+    </>
   );
 }
 
@@ -295,6 +385,8 @@ function Conteudo({
       </div>
       <div className="m-grupo-conta">
         <h3>O resto</h3>
+        <LinhaDeInstalacao idDoTitulo={idDoTitulo} />
+        <LinhaDoLembrete />
         {versaoNova && (
           <Linha pequeno="uma versão nova está pronta" aoToque={aplicarAtualizacao}>
             Atualizar o Arretado
@@ -336,7 +428,7 @@ function Conteudo({
           Relatar um problema
         </Linha>
         <Linha
-          pequeno="perfis de estudo, passeio e sincronização"
+          pequeno="perfis de estudo e sincronização"
           aoToque={() => {
             ir('/conta');
           }}

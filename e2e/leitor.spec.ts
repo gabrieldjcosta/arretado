@@ -387,7 +387,9 @@ test('ler o CP compilado: a rubrica fica acima do artigo (9.6)', async ({ page }
 function distanciaDoAlto(alvo: Locator) {
   return alvo.first().evaluate((el) => {
     const linha = el.closest('.linha-leitor') ?? el;
-    const barra = document.querySelector('.fio-topo')?.getBoundingClientRect().bottom ?? 0;
+    const barra =
+      (document.querySelector('.fio-topo')?.getBoundingClientRect().bottom ?? 0) +
+      (document.querySelector('.trilha-da-norma')?.getBoundingClientRect().height ?? 0);
     return linha.getBoundingClientRect().top - barra;
   });
 }
@@ -703,7 +705,9 @@ test('régua de leitura: desligada não realça; ligada em Conta realça a linha
 /** O dispositivo da linha no alto da tela (logo abaixo da barra fixa) e quanto dela ficou acima. */
 function linhaDoAlto(page: Page) {
   return page.evaluate(() => {
-    const barra = document.querySelector('.fio-topo')?.getBoundingClientRect().bottom ?? 0;
+    const barra =
+      (document.querySelector('.fio-topo')?.getBoundingClientRect().bottom ?? 0) +
+      (document.querySelector('.trilha-da-norma')?.getBoundingClientRect().height ?? 0);
     const linhas = [...document.querySelectorAll('.linha-leitor')];
     const linha = linhas.find((l) => {
       const { top, bottom } = l.getBoundingClientRect();
@@ -1096,6 +1100,14 @@ test('grifos e notas: selecionar por toque ou mouse, 3 cores com o destaque, not
   const acoes = page.getByRole('group', { name: 'Marcar o trecho selecionado' });
   await expect(acoes).toBeVisible();
   await expect(page.getByRole('button', { name: 'Buscar', exact: true })).toBeHidden();
+  if (toque) {
+    // A aba de pesquisa do Google cobre a base da tela: no toque as ações saem de lá e ficam acima da
+    // faixa de baixo (30%), junto da seleção ou no alto.
+    const caixa = await acoes.locator('xpath=..').boundingBox();
+    const janela = page.viewportSize()?.height ?? 0;
+    if (!caixa) throw new Error('as ações do trecho não têm caixa');
+    expect(caixa.y + caixa.height).toBeLessThanOrEqual(janela * 0.7 + 1);
+  }
   await semViolacoes(page);
   await apertar(acoes.getByRole('button', { name: 'Grifar com a cor 1' }), toque);
   const grifo = texto.locator('mark.grifo');
@@ -1875,7 +1887,7 @@ test('Ponto de luz no Leitor: o lido sobre a faixa da folha com o ponto de luz n
 }, info) => {
   test.setTimeout(180_000);
   const toque = info.project.name !== 'desktop';
-  const largo = (page.viewportSize()?.width ?? 0) >= 700;
+  const comPainel = (page.viewportSize()?.width ?? 0) >= 1200;
   await importarEPublicar(page, 'lep-compilado', 'LEP');
   await page.getByRole('region', { name: 'Normas' }).getByRole('link', { name: /LEP/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'LEP' })).toBeVisible();
@@ -1883,7 +1895,7 @@ test('Ponto de luz no Leitor: o lido sobre a faixa da folha com o ponto de luz n
   // A estrutura: ao lado do texto só de 700 px para cima, fora do modo foco; no celular e no modo foco ela abre
   // numa folha, o sumário (teste próprio, adiante).
   const estrutura = page.getByRole('navigation', { name: 'Estrutura da norma' });
-  if (largo) await expect(estrutura).toBeVisible();
+  if (comPainel) await expect(estrutura).toBeVisible();
   else await expect(estrutura).toHaveCount(0);
 
   // "Lido até aqui" no art. 3º (Título I): o art. 3º vai sobre a faixa da folha; o que falta, no chão.
@@ -1928,7 +1940,7 @@ test('Ponto de luz no Leitor: o lido sobre a faixa da folha com o ponto de luz n
   await semViolacoes(page);
 
   // A estrutura mostra a seção de agora na folha, com o estado em palavras, e tocar leva o bloco ao alto.
-  if (largo) {
+  if (comPainel) {
     const agora = estrutura.locator('[aria-current="location"]');
     await expect(agora).toHaveCount(1);
     await expect(agora).toContainText('TÍTULO I');
@@ -1942,10 +1954,9 @@ test('Ponto de luz no Leitor: o lido sobre a faixa da folha com o ponto de luz n
     await expect(cabecalho).toBeVisible();
     await rolagemAssentada(page);
     await expect.poll(async () => Math.abs(await distanciaDoAlto(cabecalho))).toBeLessThan(2);
-    // No título, ele é o de agora e os capítulos dele ficam logo abaixo (subir um nível é tocar no caminho).
+    // No título, ele é o de agora e os capítulos dele ficam logo abaixo, na árvore.
     await expect(estrutura.locator('[aria-current="location"]')).toContainText('TÍTULO II');
-    const dentro = estrutura.getByRole('list', { name: 'Dentro de TÍTULO II' });
-    await expect(dentro.getByRole('listitem').first()).toContainText('CAPÍTULO I');
+    await expect(estrutura.getByRole('button', { name: /^CAPÍTULO I\b/ }).first()).toBeVisible();
     const sobra = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
@@ -2097,7 +2108,9 @@ test('ajustes de leitura: o "Aa" abre a folha embaixo, com a lei à vista; taman
     if (!dialogo) return undefined;
     const caixa = dialogo.getBoundingClientRect();
     const raiz = document.documentElement;
-    const topo = document.querySelector('.fio-topo')?.getBoundingClientRect().bottom ?? 0;
+    const topo =
+      (document.querySelector('.fio-topo')?.getBoundingClientRect().bottom ?? 0) +
+      (document.querySelector('.trilha-da-norma')?.getBoundingClientRect().height ?? 0);
     const linhasAVista = [...document.querySelectorAll('.linha-leitor')].filter((linha) => {
       const c = linha.getBoundingClientRect();
       const naTela = c.top >= topo && c.bottom <= window.innerHeight;
@@ -2297,6 +2310,7 @@ test('sumário da norma: no celular o "⋯" abre a folha com todos os blocos, o 
   test.setTimeout(180_000);
   const toque = info.project.name !== 'desktop';
   const largo = (page.viewportSize()?.width ?? 0) >= 700;
+  const comPainel = (page.viewportSize()?.width ?? 0) >= 1200;
   await importarEPublicar(page, 'lep-compilado', 'LEP');
   await page.getByRole('region', { name: 'Normas' }).getByRole('link', { name: /LEP/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'LEP' })).toBeVisible();
@@ -2310,9 +2324,10 @@ test('sumário da norma: no celular o "⋯" abre a folha com todos os blocos, o 
   await alinharNoAlto(page, art41);
 
   if (largo) {
-    // O painel da estrutura está ao lado do texto: o "⋯" não repete o sumário.
+    // Com o painel ao lado do texto (1200 px para cima) o "⋯" não repete o sumário; abaixo disso ele o oferece.
     await apertar(maisDoLeitor(page), toque);
     await expect(menu.getByRole('button')).toHaveText([
+      ...(comPainel ? [] : [/^Sumário/]),
       /^Filtrar/,
       /^Ações/,
       /^Ajustes de leitura/,

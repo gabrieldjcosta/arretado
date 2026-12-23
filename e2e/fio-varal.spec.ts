@@ -82,6 +82,8 @@ async function prepararOVaral(
 
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Lugares' });
 /** O folheto do Varal com esse nome (o nome acessível vem do texto visível: o número, o nome e a linha de estado; desvio 38). */
+/** Um folheto do Varal. No Vivo ele balança ao vento sem parar (layout B, 17/11) e nunca fica "estável" para o Playwright:
+ * os toques nele usam `force`, como a pessoa que toca num folheto que balança. */
 const folheto = (page: Page, nome: string) =>
   page
     .locator('.m-folheto')
@@ -98,7 +100,7 @@ async function irAoVaral(page: Page) {
 
 async function irAoFolhetoDasNormas(page: Page, quantas = 2) {
   await irAoVaral(page);
-  await folheto(page, 'Normas').click();
+  await folheto(page, 'Normas').click({ force: true });
   await expect(page).toHaveURL(/#\/varal\/normas$/);
   await expect(linhas(page)).toHaveCount(quantas);
 }
@@ -184,7 +186,7 @@ test('o Varal e o folheto das Normas cabem em 360 e em 1280, passam no axe e na 
   // O número miúdo e a linha de estado vêm do que a pessoa guardou: duas normas.
   await expect(folheto(page, 'Normas').locator('.m-conta-f')).toHaveText('2');
 
-  await folheto(page, 'Normas').click();
+  await folheto(page, 'Normas').click({ force: true });
   await expect(page).toHaveURL(/#\/varal\/normas$/);
   await expect(linhas(page)).toHaveCount(2);
   await expect(page.getByRole('heading', { level: 2, name: 'Normas' })).toBeVisible();
@@ -226,7 +228,7 @@ test('o folheto vazio das Súmulas e teses diz uma frase, oferece um botão e pa
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await prepararOVaral(page, { soLep: true });
   await irAoVaral(page);
-  await folheto(page, 'Súmulas e teses').click();
+  await folheto(page, 'Súmulas e teses').click({ force: true });
   await expect(page).toHaveURL(/#\/varal\/sumulas$/);
   await expect(page.getByRole('heading', { level: 2, name: 'Súmulas e teses' })).toBeVisible();
   await expect(
@@ -273,7 +275,13 @@ test('as folhas sobem, prendem o foco, trancam o fundo, passam no axe e fecham c
   const corpo = await folha.locator('.m-corpo').boundingBox();
   expect(corpo).not.toBeNull();
   expect((corpo?.x ?? -1) + (corpo?.width ?? 0)).toBeLessThanOrEqual(360);
-  expect((corpo?.y ?? -1) + (corpo?.height ?? 0)).toBeLessThanOrEqual(740 + 1);
+  // Sem a moldura (layout B, 17/11) o quadro encosta no fim da tela: espera a subida da folha assentar.
+  await expect
+    .poll(async () => {
+      const c = await folha.locator('.m-corpo').boundingBox();
+      return (c?.y ?? -1) + (c?.height ?? 0);
+    })
+    .toBeLessThanOrEqual(740 + 1);
   await semViolacoesNoFio(page);
 
   // Os chips mexem na lista e acendem a bolinha do "Organizar".
@@ -563,7 +571,7 @@ test('o Varal se mexe como o mockup: os folhetos descem do fio com a mola, as li
   expect(doVaral.map((a) => a.atraso)).toEqual([0, 70, 140, 210, 280, 350]);
   expect(new Set(doVaral.map((a) => a.easing))).toEqual(new Set(['cubic-bezier(.34,1.56,.64,1)']));
 
-  await folheto(page, 'Normas').click();
+  await folheto(page, 'Normas').click({ force: true });
   await expect(linhas(page)).toHaveCount(2);
   const dasLinhas = (await animacoesVistas(page)).filter(
     (a) => a.classes.includes('linha-item') && a.duracao === 380,
@@ -621,7 +629,9 @@ async function abrirOCaderno(page: Page) {
       }
     }).observe(document.body, { childList: true, subtree: true });
   });
-  await folheto(page, 'Frases').click();
+  // No Vivo os folhetos balançam ao vento sem parar (layout B, 17/11): nunca ficam "estáveis" para o Playwright, que então não
+  // clicaria. A pessoa toca num folheto que balança; o teste também.
+  await folheto(page, 'Frases').click({ force: true });
   const caderno = page.getByRole('dialog', { name: 'Suas Frases certas' });
   await expect(caderno).toBeVisible();
   await expect(caderno.getByRole('listitem')).toHaveCount(2);
@@ -676,8 +686,8 @@ test('o Caderno de Frases sobe como folha, cabe em 360 e em 1280, passa no axe e
       w,
     );
     await semRolagemLateral(page);
-    // O corpo da folha cabe na tela, embaixo. A folha reassenta depois de trocar o tamanho da janela (no iPhone do
-    // CI a primeira leitura pegou o tamanho de antes: 771 contra 741), então a medida espera ela parar.
+    // O corpo da folha cabe na tela, embaixo. Sem a moldura (layout B, 17/11) o quadro encosta no fim da tela: espera a
+    // subida da folha assentar, que no fim ainda está a 1 px do lugar.
     await expect
       .poll(async () => {
         const corpo = await caderno.locator('.m-corpo').boundingBox();
@@ -720,7 +730,7 @@ test('o Caderno de Frases sobe como folha, cabe em 360 e em 1280, passa no axe e
   await expect(page).toHaveURL(/#\/varal$/);
 
   // A lista de antes está a um toque: "Abrir a lista completa" desce a folha e leva a ela.
-  await folheto(page, 'Frases').click();
+  await folheto(page, 'Frases').click({ force: true });
   await expect(caderno).toBeVisible();
   await caderno.getByRole('button', { name: 'Abrir a lista completa' }).click();
   await expect(page).toHaveURL(/#\/recall\/frases$/);
@@ -949,4 +959,42 @@ test('o Caderno de Frases se mexe como o mockup: a folha sobe em 460 ms, as Fras
       a.classes.includes('corpo') && a.duracao === 300 && a.easing === 'cubic-bezier(.4,0,1,1)',
   );
   expect(desce).toHaveLength(1);
+});
+
+test('a alça da folha tem área de toque de 24 px, "Fixar no alto" avisa o que fez e a falha de "Mudar disciplina" tem região pronta', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await prepararOVaral(page);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await irAoFolhetoDasNormas(page);
+
+  await page.getByRole('button', { name: 'Mais ações de LEP' }).click();
+  const acoes = page.getByRole('dialog', { name: 'LEP' });
+  await expect(acoes).toBeVisible();
+  // O desenho tem 5 px; o toque 10 px acima e abaixo dele ainda cai na alça (WCAG 2.5.8).
+  await expect
+    .poll(() =>
+      acoes.locator('.m-alca').evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const meio = r.top + r.height / 2;
+        return [-10, 0, 10].every((d) => document.elementFromPoint(x, meio + d) === el);
+      }),
+    )
+    .toBe(true);
+
+  // A folha fecha e a linha sobe: o leitor de tela só fica sabendo pelo aviso.
+  await acoes.getByRole('button', { name: 'Fixar no alto' }).click();
+  await expect(acoes).toBeHidden();
+  await expect(page.getByRole('status').filter({ hasText: 'LEP foi para o alto.' })).toBeVisible();
+
+  // A região do alerta já existe, vazia, quando a folha de disciplina abre.
+  await page.getByRole('button', { name: 'Mais ações de LEP' }).click();
+  await acoes.getByRole('button', { name: 'Mudar disciplina' }).click();
+  const disciplina = page.getByRole('dialog', { name: 'LEP' });
+  await expect(disciplina.getByRole('button', { name: 'Pronto' })).toBeVisible();
+  await expect(disciplina.getByRole('alert')).toHaveText('');
+  await semViolacoesNoFio(page);
 });

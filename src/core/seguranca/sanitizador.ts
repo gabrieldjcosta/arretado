@@ -192,7 +192,11 @@ export function sanitizarHtml(
   if (html.length > limite) throw new EntradaGrandeDemais(html.length, limite);
   const fragmento = obterPurificador().sanitize(semEstiloEmLinha(html), CONFIG);
   const conversor = new Conversor(opcoes.base);
-  conversor.percorrer(fragmento, { tachado: false, enfase: false, link: undefined });
+  conversor.percorrer(fragmento ?? document.createDocumentFragment(), {
+    tachado: false,
+    enfase: false,
+    link: undefined,
+  });
   return { blocos: conversor.finalizar(), linksDescartados: conversor.linksDescartados };
 }
 

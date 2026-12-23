@@ -70,7 +70,7 @@ import { BuscaNaNorma, type TextosDaBusca } from './BuscaNaNorma';
 import { criarCartaoDoTrecho } from './cartao-do-trecho';
 import { BotaoDaEstrela } from './Estrela';
 import { MaisDoLeitor } from './MaisDoLeitor';
-import { EstruturaDaNorma } from './EstruturaDaNorma';
+import { EstruturaDaNorma, TrilhaDaNorma } from './EstruturaDaNorma';
 import { SumarioDaNorma } from './SumarioDaNorma';
 import { dispositivosComErro } from './errosVinculados';
 import { ehBloco, indiceDaEstrutura, temEstrutura } from './estrutura';
@@ -92,6 +92,7 @@ import {
   ATRIBUTO_FORA_DO_TEXTO,
   CLASSE_DO_TEXTO,
   lerSelecao,
+  ondeFicamAsAcoes,
   type SelecaoNoTexto,
 } from './selecao';
 import { useEstrelas } from './usarEstrelas';
@@ -117,10 +118,11 @@ const MARGEM_DE_TEXTOS = 60;
 const LINHAS_DE_MARGEM = 8;
 const TAMANHO_PADRAO = 18;
 const MAXIMO_DE_RECUO = 4;
-/** A partir daqui (tablet em pé) a estrutura da norma fica ao lado do texto (P4). */
-const LARGURA_DA_ESTRUTURA = 700;
-/** Até aqui (celular) o grupo fixo é a barra de uma linha com o "⋯"; o CSS usa o mesmo corte. */
-const LARGURA_DO_CELULAR = LARGURA_DA_ESTRUTURA - 1;
+/** A partir daqui (desktop com a janela cheia) a estrutura da norma fica ao lado do texto (P4). Abaixo, em tela dividida
+ * ou tablet, o texto ganha a largura toda e a estrutura abre na folha do sumário (pelo "⋯" e pela bandeja). */
+const LARGURA_DA_ESTRUTURA = 1200;
+/** Até aqui (celular) o grupo fixo é a barra de uma linha com o "⋯"; o CSS usa o mesmo corte (700 px). */
+const LARGURA_DO_CELULAR = 699;
 /**
  * Quanto tempo o aviso rápido (a origem da estrela, o cartão criado) fica por extenso acima do grupo
  * fixo, depois do toque.
@@ -412,10 +414,16 @@ function useTextos(
   return { textos, pedir, emVoo, falhou, tentarDeNovo, tentativa };
 }
 
-/** Onde termina o cabeçalho preso da casca (`.fio-topo`, sticky): o que fica abaixo dele é o alto da tela. */
+/**
+ * Onde termina o que fica preso no alto da tela: o cabeçalho da casca (`.fio-topo`, sticky) e, sem o painel ao lado
+ * do texto, a trilha da norma logo abaixo dele (também sticky). O que fica abaixo disso é o alto da tela.
+ */
 function fimDaBarraFixa(): number {
   const barra = document.querySelector('.fio-topo');
-  return barra ? Math.max(0, barra.getBoundingClientRect().bottom) : 0;
+  const fim = barra ? Math.max(0, barra.getBoundingClientRect().bottom) : 0;
+  // A trilha do modo foco é só um rótulo no alto da tela e não prende a leitura.
+  const trilha = document.querySelector<HTMLElement>('.leitor:not(.em-foco) .trilha-da-norma');
+  return fim + (trilha?.getBoundingClientRect().height ?? 0);
 }
 
 function LeitorAberto({
@@ -614,7 +622,7 @@ function LeitorAberto({
     [linhas, unidades, artigoAtual],
   );
   const noMapa = porArtigo && busca.get(PARAMETRO_DO_MAPA) === '1';
-  const roteiro = useRoteiroDoMapa(norma.id, noMapa);
+  const roteiro = useRoteiroDoMapa(norma.id, porArtigo);
   const cartao = useRef<HTMLElement | null>(null);
   // O dispositivo do artigo mostrado: o "alto da tela" do cartão.
   const artigoNoAlto = useRef<string | undefined>(undefined);
@@ -639,8 +647,8 @@ function LeitorAberto({
       setVoltando(volta !== undefined);
       setRetorno((r) => ({ linha: volta, vez: r.vez + 1 }));
     } else if (!antes && porArtigo) {
-      // A lista sai da página com as linhas medidas na largura de agora. A estrutura da norma (700
-      // a 1199 px) some no modo foco, então a coluna da lista que volta tem outra largura, e o que
+      // A lista sai da página com as linhas medidas na largura de agora. A estrutura da norma (1200 px ou mais)
+      //  some no modo foco, então a coluna da lista que volta tem outra largura, e o que
       // o virtualizador guardou é de outra: cada linha de cima encolhe ao ser medida de novo, e essa
       // remedida ele só compensa com a rolagem parada ou indo para baixo. Descartadas aqui, a lista
       // que volta mede as linhas como numa abertura nova, cuja primeira medida ele sempre compensa.
@@ -650,7 +658,7 @@ function LeitorAberto({
   }, [porArtigo, ordem, unidades, linhas, artigoAtual, measure]);
 
   // Modo foco (11.1): a moldura do Shell some (atributo na raiz; ver estilos.css) e o leitor tira a
-  // barra dele. A troca muda o que fica acima da lista e, com a estrutura ao lado (700 a 1199 px),
+  // barra dele. A troca muda o que fica acima da lista e, com a estrutura ao lado (1200 px ou mais),
   // a largura da coluna: o mesmo dispositivo continua no alto da tela, na mesma altura dentro da
   // linha. A conta parte da rolagem de antes da troca (o navegador pode já tê-la ajustado ao tirar a
   // moldura), é feita antes da pintura e conferida nos quadros seguintes (as linhas se remedem).
@@ -742,7 +750,7 @@ function LeitorAberto({
         };
         garantirRolagem(destino);
         window.scrollTo(0, destino);
-        // Com a estrutura ao lado (700 a 1199 px) a coluna do texto muda de largura na troca: as
+        // Com a estrutura ao lado (1200 px ou mais) a coluna do texto muda de largura na troca: as
         // linhas de cima só são remedidas depois da pintura e o alto sai do lugar (o virtualizador
         // não compensa quando a rolagem acabou de subir). Por isso a conferência dura alguns
         // quadros, e a rolagem da pessoa a encerra.
@@ -1241,9 +1249,28 @@ function LeitorAberto({
     const ate = linhas[fimDaUnidade(linhas, unidades, ordem) - 1]?.indice ?? -1;
     return roteiro.quadrados.findIndex((q) => q.indice >= de && q.indice <= ate);
   })();
-  const vezNoMapa =
-    roteiro?.trechos.findIndex((t) => posicaoNoMapa >= t.de && posicaoNoMapa <= t.ate) ?? -1;
+  const vezNoMapa = noMapa
+    ? (roteiro?.trechos.findIndex((t) => posicaoNoMapa >= t.de && posicaoNoMapa <= t.ate) ?? -1)
+    : -1;
   const fimDoTrecho = vezNoMapa >= 0 && posicaoNoMapa === roteiro?.trechos[vezNoMapa]?.ate;
+  function seguirOMapaAgora() {
+    setBusca(
+      { [PARAMETRO_DO_FOCO]: VALOR_DO_ARTIGO, [PARAMETRO_DO_MAPA]: '1' },
+      { replace: true, state: estadoDaRota },
+    );
+    setAnuncio('Seguindo o mapa.');
+  }
+  // Voltar no roteiro: dentro do trecho é o artigo de antes; no começo do trecho, o último do trecho anterior
+  // (e não o artigo anterior da norma, que sai da ordem do mapa).
+  function anteriorNoMapa(): number | undefined {
+    const trecho = roteiro?.trechos[vezNoMapa];
+    if (!roteiro || !trecho || ordem === undefined) return undefined;
+    if (posicaoNoMapa > trecho.de) return ordem > 0 ? ordem - 1 : undefined;
+    const antes = roteiro.trechos[vezNoMapa - 1];
+    const no = antes && roteiro.quadrados[antes.ate]?.indice;
+    if (no === undefined) return undefined;
+    return unidadeDaLinha(linhas, unidades, linhaDoNo(linhas, no) ?? 0);
+  }
   function pararDeSeguirOMapa() {
     setBusca({ [PARAMETRO_DO_FOCO]: VALOR_DO_ARTIGO }, { replace: true, state: estadoDaRota });
   }
@@ -1300,7 +1327,10 @@ function LeitorAberto({
       else if (ordem !== undefined && ordem + 1 < unidades.length) irParaUnidade(ordem + 1);
     };
     irAoAnterior.current = () => {
-      if (ordem !== undefined && ordem > 0) irParaUnidade(ordem - 1);
+      if (noMapa && roteiro && vezNoMapa >= 0) {
+        const o = anteriorNoMapa();
+        if (o !== undefined) irParaUnidade(o);
+      } else if (ordem !== undefined && ordem > 0) irParaUnidade(ordem - 1);
     };
   });
   // Cada artigo novo abre no alto: o cartão e a página voltam ao começo.
@@ -1479,6 +1509,43 @@ function LeitorAberto({
     setSelecao(undefined);
     document.getSelection()?.removeAllRanges();
   }, []);
+  // No toque (celular e tablet sem trilho) as ações do trecho saem da base, onde a aba de pesquisa do
+  // Google as cobre, e seguem a seleção (ondeFicamAsAcoes).
+  const [yDasAcoes, setYDasAcoes] = useState<number | undefined>(undefined);
+  useEffect(() => {
+    if (!selecao) return;
+    if (
+      !window.matchMedia('(pointer: coarse)').matches ||
+      window.matchMedia('(min-width: 75em)').matches
+    )
+      return;
+    let quadro = 0;
+    const medir = () => {
+      quadro = 0;
+      const sel = document.getSelection();
+      const barra = barraDoLeitor.current;
+      if (!sel || sel.rangeCount === 0 || !barra) return;
+      const retangulos = sel.getRangeAt(0).getClientRects();
+      const ultimo = retangulos[retangulos.length - 1];
+      if (!ultimo) return;
+      const janela = window.visualViewport?.height ?? window.innerHeight;
+      const y = ondeFicamAsAcoes(ultimo.bottom, barra.offsetHeight || 56, janela, barraFixa + 8);
+      setYDasAcoes((antes) => (antes !== undefined && Math.abs(antes - y) < 1 ? antes : y));
+    };
+    const agendar = () => {
+      if (quadro === 0) quadro = requestAnimationFrame(medir);
+    };
+    medir();
+    document.addEventListener('selectionchange', agendar);
+    window.addEventListener('scroll', agendar, { passive: true });
+    window.addEventListener('resize', agendar);
+    return () => {
+      if (quadro) cancelAnimationFrame(quadro);
+      document.removeEventListener('selectionchange', agendar);
+      window.removeEventListener('scroll', agendar);
+      window.removeEventListener('resize', agendar);
+    };
+  }, [selecao, barraFixa]);
   const referenciaDoDispositivo = (dispositivoId: string) => {
     const indice = aberta.indiceDe.get(dispositivoId);
     if (indice === undefined) return '';
@@ -2023,7 +2090,7 @@ function LeitorAberto({
   return (
     <div
       ref={caixaDoLeitor}
-      className={modoFoco ? 'leitor em-foco' : 'leitor'}
+      className={`${modoFoco ? 'leitor em-foco' : 'leitor'}${porArtigo ? ' por-artigo' : ''}`}
       data-regua-foco={reguaDeFoco === 'desligada' ? undefined : reguaDeFoco}
       // A estrutura da norma e o trilho de ferramentas se alinham pelo fim do cabeçalho preso.
       style={{ '--barra-fixa': `${String(barraFixa)}px` } as CSSProperties}
@@ -2040,6 +2107,15 @@ function LeitorAberto({
             }}
           />
         </>
+      )}
+      {(!modoFoco || porArtigo) && abrirSumario && (
+        <TrilhaDaNorma
+          nos={nos}
+          estrutura={estrutura}
+          noDaLeitura={noDaLeitura}
+          abrirSumario={abrirSumario}
+          chave={porArtigo ? ordem : undefined}
+        />
       )}
       {!modoFoco && (
         <p className="procedencia">{procedenciaDaVersao(norma, aberta.versao).join(' · ')}</p>
@@ -2209,12 +2285,22 @@ function LeitorAberto({
                   proximo={() => {
                     irAoProximo.current();
                   }}
-                  noPrimeiro={ordem <= 0}
+                  noPrimeiro={
+                    noMapa && vezNoMapa >= 0 ? anteriorNoMapa() === undefined : ordem <= 0
+                  }
                   noUltimo={ordem + 1 >= unidades.length && !fimDoTrecho}
                 >
                   <BarraFina valor={ordem + 1} max={unidades.length} rotulo={rotuloDoCartao} />
                 </SetasDoCartao>
-                {roteiro && (
+                {roteiro && !noMapa && (
+                  <p className="seguindo-mapa">
+                    <span>Esta norma tem mapa.</span>
+                    <button type="button" className="discreto" onClick={seguirOMapaAgora}>
+                      Seguir o mapa
+                    </button>
+                  </p>
+                )}
+                {roteiro && noMapa && (
                   <p className="seguindo-mapa">
                     <span>
                       {vezNoMapa >= 0 && roteiro.trechos[vezNoMapa]
@@ -2273,7 +2359,14 @@ function LeitorAberto({
           modo foco, semitransparente. O mesmo botão entra e sai (o foco do teclado fica nele). */}
       <div
         ref={barraDoLeitor}
-        className="acoes-leitor"
+        className={
+          selecao && yDasAcoes !== undefined ? 'acoes-leitor sobre-selecao' : 'acoes-leitor'
+        }
+        style={
+          selecao && yDasAcoes !== undefined
+            ? { top: `${String(yDasAcoes)}px`, bottom: 'auto' }
+            : undefined
+        }
         onPointerDownCapture={() => {
           tocouNasAcoes.current = performance.now();
         }}
