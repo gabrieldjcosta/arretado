@@ -44,7 +44,7 @@
       "pegar": "LazyMotion + m: sheet arrastável, layout animado, saída de elemento desmontado, useReducedMotion.",
       "nao_pegar": "Motion+ e exemplos premium; Motion e Auto-Animate no mesmo elemento.",
       "estado": "Regra de uso em movimento-e-bibliotecas.md.",
-      "exemplo": "Pacote motion 14.9.1 no app; latest 15.0.3 (major, 18/11/2026: SVG escrito como estilo); atualizar só com atividade própria e T25. Já no app: LazyMotion + m. Uso previsto: sheet arrastável (drag + dragConstraints), layout animado da lista, AnimatePresence na saída, useReducedMotion.",
+      "exemplo": "Pacote motion 15.0.3 no app (PR #554, mesclado em 26/12/2026; major de 18/11: SVG escrito como estilo, pathSpacing novo). Já no app: LazyMotion + m. Uso previsto: sheet arrastável (drag + dragConstraints), layout animado da lista, AnimatePresence na saída, useReducedMotion. Falta conferir à vista as animações do Fio após o major.",
       "verificado": "2026-12-28"
     },
     {
@@ -59,7 +59,7 @@
       "pegar": "Lista que entra, sai ou reordena (Varal, Caderno) onde o mockup não define coreografia.",
       "nao_pegar": "Uso junto com Motion no mesmo nó.",
       "estado": "Nenhum uso ainda.",
-      "exemplo": "Pacote @formkit/auto-animate 0.10.0 no catálogo; latest 0.11.0 (23/11/2026): uma linha em um contêiner anima entrada, saída e reordenação. Candidato ao Varal e à lista de normas, no lugar de código manual.",
+      "exemplo": "Pacote @formkit/auto-animate 0.11.0 (23/11/2026, já no package.json): uma linha em um contêiner anima entrada, saída e reordenação. Candidato ao Varal e à lista de normas, no lugar de código manual.",
       "verificado": "2026-12-28"
     },
     {
