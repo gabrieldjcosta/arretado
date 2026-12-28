@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-11-05",
+  "atualizado": "2026-12-28",
   "regra": "Referência é fonte de ideia, não de código. O mockup aprovado do Fio manda na aparência; a biblioteca só entra onde dá comportamento ou acabamento. Todo PR de UI cita o que usou daqui.",
   "referencias": [
     {
@@ -14,8 +14,8 @@
       "pegar": "Comportamento e acessibilidade de menu, select, diálogo e popover sem estilo, para vestir com o CSS do Fio.",
       "nao_pegar": "Estilos padrão; segunda biblioteca de primitivos ao lado de outra (escolher uma).",
       "estado": "Hoje usamos <dialog>/popover nativo. Só entra onde o nativo falhar (Select com busca, Combobox, Toast com fila).",
-      "exemplo": "Pacote @base-ui/react 1.9.0. Componentes lidos no site: Dialog, Drawer, Menu, Popover, Select, Combobox, Tabs, Toast, Tooltip, Switch, Slider, Progress, Meter, Scroll Area, Number Field. Drawer e Toast cobrem a folha e o aviso do Fio; Switch cobre o interruptor da Conta.",
-      "verificado": "2026-11-05"
+      "exemplo": "Pacote @base-ui/react 1.10.0 (18/12/2026). Componentes lidos no site: Dialog, Drawer, Menu, Popover, Select, Combobox, Tabs, Toast, Tooltip, Switch, Slider, Progress, Meter, Scroll Area, Number Field. Drawer e Toast cobrem a folha e o aviso do Fio; Switch cobre o interruptor da Conta. Novidades 1.9 e 1.10: Drawer com tratamento de teclado virtual no iOS e Android (útil às folhas do Fio), Listbox e filtro de Select em prévia.",
+      "verificado": "2026-12-28"
     },
     {
       "id": "uiverse",
@@ -44,8 +44,8 @@
       "pegar": "LazyMotion + m: sheet arrastável, layout animado, saída de elemento desmontado, useReducedMotion.",
       "nao_pegar": "Motion+ e exemplos premium; Motion e Auto-Animate no mesmo elemento.",
       "estado": "Regra de uso em movimento-e-bibliotecas.md.",
-      "exemplo": "Pacote motion 14.9.1. Já no app: LazyMotion + m. Uso previsto: sheet arrastável (drag + dragConstraints), layout animado da lista, AnimatePresence na saída, useReducedMotion.",
-      "verificado": "2026-11-05"
+      "exemplo": "Pacote motion 14.9.1 no app; latest 15.0.3 (major, 18/11/2026: SVG escrito como estilo); atualizar só com atividade própria e T25. Já no app: LazyMotion + m. Uso previsto: sheet arrastável (drag + dragConstraints), layout animado da lista, AnimatePresence na saída, useReducedMotion.",
+      "verificado": "2026-12-28"
     },
     {
       "id": "auto-animate",
@@ -59,8 +59,8 @@
       "pegar": "Lista que entra, sai ou reordena (Varal, Caderno) onde o mockup não define coreografia.",
       "nao_pegar": "Uso junto com Motion no mesmo nó.",
       "estado": "Nenhum uso ainda.",
-      "exemplo": "Pacote @formkit/auto-animate 0.10.0: uma linha em um contêiner anima entrada, saída e reordenação. Candidato ao Varal e à lista de normas, no lugar de código manual.",
-      "verificado": "2026-11-05"
+      "exemplo": "Pacote @formkit/auto-animate 0.10.0 no catálogo; latest 0.11.0 (23/11/2026): uma linha em um contêiner anima entrada, saída e reordenação. Candidato ao Varal e à lista de normas, no lugar de código manual.",
+      "verificado": "2026-12-28"
     },
     {
       "id": "react-bits",
@@ -89,8 +89,8 @@
       "pegar": "Ícones de traço consistentes.",
       "nao_pegar": "Misturar com outra família; trocar os ícones de traço único e néon do Zé/caneta.",
       "estado": "O app tem ícones próprios (IconesM.tsx). Lucide só para o que faltar.",
-      "exemplo": "Pacote lucide-react 1.69.0, ícones em SVG de traço, importação por ícone (tree-shaking). Traço combina com o contorno do Fio; conferir peso do bundle antes de adotar.",
-      "verificado": "2026-11-05"
+      "exemplo": "Pacote lucide-react 1.69.0 no catálogo; latest 1.96.0 (23/12/2026), ISC, ícones em SVG de traço, importação por ícone (tree-shaking). Traço combina com o contorno do Fio; conferir peso do bundle antes de adotar.",
+      "verificado": "2026-12-28"
     },
     {
       "id": "realtime-colors",
@@ -270,7 +270,10 @@
       "nome": "Agora (tela inicial do Fio)",
       "onde": "src/apresentacao/fio/m/AgoraM.tsx",
       "mockup": "data-tela=inicio",
-      "refs": ["laws-of-ux", "motion"],
+      "refs": [
+        "laws-of-ux",
+        "motion"
+      ],
       "estado": "no app"
     },
     {
@@ -278,7 +281,9 @@
       "nome": "Destino (mapa do Nordeste)",
       "onde": "src/apresentacao/fio/m/",
       "mockup": "data-tela=mapa",
-      "refs": ["awesome-design-md"],
+      "refs": [
+        "awesome-design-md"
+      ],
       "estado": "no app (#419)"
     },
     {
@@ -286,7 +291,10 @@
       "nome": "Varal e Caderno de Frases",
       "onde": "src/apresentacao/fio/m/",
       "mockup": "data-tela=varal",
-      "refs": ["auto-animate", "motion"],
+      "refs": [
+        "auto-animate",
+        "motion"
+      ],
       "estado": "no app (#420, #423)"
     },
     {
@@ -294,7 +302,10 @@
       "nome": "Cartão que vira / lembrar",
       "onde": "LembrarM.tsx, CartaoM.tsx",
       "mockup": "data-tela=lembrar",
-      "refs": ["motion", "uiverse"],
+      "refs": [
+        "motion",
+        "uiverse"
+      ],
       "estado": "no app"
     },
     {
@@ -302,7 +313,9 @@
       "nome": "Porteira (deque misturado)",
       "onde": "DequeM.tsx",
       "mockup": "folha porteira",
-      "refs": ["laws-of-ux"],
+      "refs": [
+        "laws-of-ux"
+      ],
       "estado": "folha-porteira aguarda cartão do Gabriel"
     },
     {
@@ -310,7 +323,9 @@
       "nome": "Guardar um erro / Ache o erro",
       "onde": "m/AcheOErroM.tsx",
       "mockup": "folha erro",
-      "refs": ["checklist-design"],
+      "refs": [
+        "checklist-design"
+      ],
       "estado": "no app (#426, #428)"
     },
     {
@@ -318,7 +333,9 @@
       "nome": "Conta em folha",
       "onde": "src/apresentacao/fio/m/",
       "mockup": "folha conta",
-      "refs": ["base-ui"],
+      "refs": [
+        "base-ui"
+      ],
       "estado": "no app (#427, #430)"
     },
     {
@@ -326,7 +343,9 @@
       "nome": "Seletor dia/noite (lua e sol)",
       "onde": "Conta › Aparência",
       "mockup": "prancha uiverse v4",
-      "refs": ["uiverse"],
+      "refs": [
+        "uiverse"
+      ],
       "estado": "PR #424 em rascunho"
     },
     {
@@ -334,7 +353,10 @@
       "nome": "Abertura com cacto e prova",
       "onde": "thread C1",
       "mockup": "data-tela=abertura, prova",
-      "refs": ["motion", "uiverse"],
+      "refs": [
+        "motion",
+        "uiverse"
+      ],
       "estado": "em outra thread"
     },
     {
@@ -342,7 +364,9 @@
       "nome": "Aviso curto (Desfazer, Salvo)",
       "onde": "m/ToastM.tsx",
       "mockup": "toast do mockup",
-      "refs": ["uiverse"],
+      "refs": [
+        "uiverse"
+      ],
       "estado": "no app; Sonner só se precisar de fila"
     },
     {
@@ -350,7 +374,10 @@
       "nome": "Fecho do Dia / conquista",
       "onde": "PousoM.tsx",
       "mockup": "data-tela=pouso",
-      "refs": ["motion", "laws-of-ux"],
+      "refs": [
+        "motion",
+        "laws-of-ux"
+      ],
       "estado": "no app; confete só no modo Vivo, sem perda de sequência"
     },
     {
@@ -358,7 +385,10 @@
       "nome": "Estado vazio e retomada",
       "onde": "várias telas",
       "mockup": "sem",
-      "refs": ["mobbin", "checklist-design"],
+      "refs": [
+        "mobbin",
+        "checklist-design"
+      ],
       "estado": "a pesquisar (Mobbin ou Kombai)"
     },
     {
@@ -366,7 +396,9 @@
       "nome": "Desktop em duas colunas",
       "onde": "Fio, a partir de ~840 px",
       "mockup": "sem",
-      "refs": ["material-3"],
+      "refs": [
+        "material-3"
+      ],
       "estado": "depois do celular (Gabriel, 05/11)"
     },
     {
@@ -374,7 +406,10 @@
       "nome": "Leitor de norma",
       "onde": "src/apresentacao/leitor",
       "mockup": "sem",
-      "refs": ["laws-of-ux", "checklist-design"],
+      "refs": [
+        "laws-of-ux",
+        "checklist-design"
+      ],
       "estado": "no app"
     },
     {
@@ -382,7 +417,9 @@
       "nome": "Sequência que dobra (descanso)",
       "onde": "Dia / Agora; Pouso",
       "mockup": "sem",
-      "refs": ["laws-of-ux"],
+      "refs": [
+        "laws-of-ux"
+      ],
       "estado": "aprovada (Gabriel, 05/11); falta implementar"
     }
   ],

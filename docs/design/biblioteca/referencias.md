@@ -1,6 +1,6 @@
 # Referências (gerado de dados.json; não editar à mão)
 
-Atualizado em 2026-11-05. Referência é fonte de ideia, não de código. O mockup aprovado do Fio manda na aparência; a biblioteca só entra onde dá comportamento ou acabamento. Todo PR de UI cita o que usou daqui.
+Atualizado em 2026-12-28. Referência é fonte de ideia, não de código. O mockup aprovado do Fio manda na aparência; a biblioteca só entra onde dá comportamento ou acabamento. Todo PR de UI cita o que usou daqui.
 
 | Referência | Tipo | Licença | Custo | Na nuvem | Veredito | Pegar | Não pegar | Estado no Arretado |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
