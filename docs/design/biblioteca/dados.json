@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-11-05",
+  "atualizado": "2026-12-28",
   "regra": "Referência é fonte de ideia, não de código. O mockup aprovado do Fio manda na aparência; a biblioteca só entra onde dá comportamento ou acabamento. Todo PR de UI cita o que usou daqui.",
   "referencias": [
     {
@@ -14,8 +14,8 @@
       "pegar": "Comportamento e acessibilidade de menu, select, diálogo e popover sem estilo, para vestir com o CSS do Fio.",
       "nao_pegar": "Estilos padrão; segunda biblioteca de primitivos ao lado de outra (escolher uma).",
       "estado": "Hoje usamos <dialog>/popover nativo. Só entra onde o nativo falhar (Select com busca, Combobox, Toast com fila).",
-      "exemplo": "Pacote @base-ui/react 1.9.0. Componentes lidos no site: Dialog, Drawer, Menu, Popover, Select, Combobox, Tabs, Toast, Tooltip, Switch, Slider, Progress, Meter, Scroll Area, Number Field. Drawer e Toast cobrem a folha e o aviso do Fio; Switch cobre o interruptor da Conta.",
-      "verificado": "2026-11-05"
+      "exemplo": "Pacote @base-ui/react 1.10.0 (18/12/2026). Componentes lidos no site: Dialog, Drawer, Menu, Popover, Select, Combobox, Tabs, Toast, Tooltip, Switch, Slider, Progress, Meter, Scroll Area, Number Field. Drawer e Toast cobrem a folha e o aviso do Fio; Switch cobre o interruptor da Conta. Novidades 1.9 e 1.10: Drawer com tratamento de teclado virtual no iOS e Android (útil às folhas do Fio), Listbox e filtro de Select em prévia.",
+      "verificado": "2026-12-28"
     },
     {
       "id": "uiverse",
@@ -44,8 +44,8 @@
       "pegar": "LazyMotion + m: sheet arrastável, layout animado, saída de elemento desmontado, useReducedMotion.",
       "nao_pegar": "Motion+ e exemplos premium; Motion e Auto-Animate no mesmo elemento.",
       "estado": "Regra de uso em movimento-e-bibliotecas.md.",
-      "exemplo": "Pacote motion 14.9.1. Já no app: LazyMotion + m. Uso previsto: sheet arrastável (drag + dragConstraints), layout animado da lista, AnimatePresence na saída, useReducedMotion.",
-      "verificado": "2026-11-05"
+      "exemplo": "Pacote motion 15.0.3 no app (PR #554, mesclado em 26/12/2026; major de 18/11: SVG escrito como estilo, pathSpacing novo). Já no app: LazyMotion + m. Uso previsto: sheet arrastável (drag + dragConstraints), layout animado da lista, AnimatePresence na saída, useReducedMotion. Falta conferir à vista as animações do Fio após o major.",
+      "verificado": "2026-12-28"
     },
     {
       "id": "auto-animate",
@@ -59,8 +59,8 @@
       "pegar": "Lista que entra, sai ou reordena (Varal, Caderno) onde o mockup não define coreografia.",
       "nao_pegar": "Uso junto com Motion no mesmo nó.",
       "estado": "Nenhum uso ainda.",
-      "exemplo": "Pacote @formkit/auto-animate 0.10.0: uma linha em um contêiner anima entrada, saída e reordenação. Candidato ao Varal e à lista de normas, no lugar de código manual.",
-      "verificado": "2026-11-05"
+      "exemplo": "Pacote @formkit/auto-animate 0.11.0 (23/11/2026, já no package.json): uma linha em um contêiner anima entrada, saída e reordenação. Candidato ao Varal e à lista de normas, no lugar de código manual.",
+      "verificado": "2026-12-28"
     },
     {
       "id": "react-bits",
@@ -89,8 +89,8 @@
       "pegar": "Ícones de traço consistentes.",
       "nao_pegar": "Misturar com outra família; trocar os ícones de traço único e néon do Zé/caneta.",
       "estado": "O app tem ícones próprios (IconesM.tsx). Lucide só para o que faltar.",
-      "exemplo": "Pacote lucide-react 1.69.0, ícones em SVG de traço, importação por ícone (tree-shaking). Traço combina com o contorno do Fio; conferir peso do bundle antes de adotar.",
-      "verificado": "2026-11-05"
+      "exemplo": "Pacote lucide-react 1.69.0 no catálogo; latest 1.96.0 (23/12/2026), ISC, ícones em SVG de traço, importação por ícone (tree-shaking). Traço combina com o contorno do Fio; conferir peso do bundle antes de adotar.",
+      "verificado": "2026-12-28"
     },
     {
       "id": "realtime-colors",
