@@ -39,7 +39,7 @@
     "@capacitor/browser": "^8.0.5",
     "@capacitor/core": "^8.6.2",
     "@capacitor/local-notifications": "^8.3.1",
-    "@fontsource-variable/literata": "^5.3.1",
+    "@fontsource-variable/literata": "^6.0.1",
     "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
     "@formkit/auto-animate": "^0.11.0",
     "@supabase/supabase-js": "2.120.1",
